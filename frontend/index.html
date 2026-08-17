@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="VerifyAI — AI-powered Fake News Detection System using NLP and Machine Learning. Instantly classify news articles as real or fake with confidence scores." />
+  <meta name="keywords" content="fake news detector, AI, NLP, machine learning, news verification, fact check" />
+  <title>VerifyAI — Fake News Detection System</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Animated Background ── -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-lines"></div>
+  </div>
+
+  <!-- ── Navigation ── -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="nav-inner">
+      <div class="nav-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="16" cy="16" r="14" stroke="url(#brandGrad)" stroke-width="2"/>
+            <path d="M10 16l4 4 8-8" stroke="url(#brandGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="brandGrad" x1="2" y1="2" x2="30" y2="30">
+                <stop stop-color="#6366f1"/>
+                <stop offset="1" stop-color="#22d3ee"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="brand-name">Verify<span class="brand-accent">AI</span></span>
+      </div>
+      <div class="nav-links">
+        <a href="#detector" class="nav-link active" id="nav-detector">Detector</a>
+        <a href="#analytics" class="nav-link" id="nav-analytics">Analytics</a>
+        <a href="#history" class="nav-link" id="nav-history">History</a>
+        <a href="#about" class="nav-link" id="nav-about">About</a>
+      </div>
+      <div class="nav-status">
+        <span class="status-dot" id="statusDot"></span>
+        <span class="status-text" id="statusText">Connecting...</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Main Content ── -->
+  <main class="main-content">
+
+    <!-- ══════════════════════════ HERO SECTION ══════════════════════════ -->
+    <section class="hero" id="hero">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        <span>Powered by NLP + Machine Learning</span>
+      </div>
+      <h1 class="hero-title">
+        Detect Fake News
+        <span class="title-gradient">Instantly with AI</span>
+      </h1>
+      <p class="hero-subtitle">
+        Paste any news article or social media post below. Our AI model analyzes linguistic patterns, sensational markers, and credibility signals to give you a verdict in milliseconds.
+      </p>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <span class="stat-value" id="statAccuracy">—</span>
+          <span class="stat-label">Model Accuracy</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="statF1">—</span>
+          <span class="stat-label">F1 Score</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="statTotal">0</span>
+          <span class="stat-label">Articles Analyzed</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="statAvgTime">—</span>
+          <span class="stat-label">Avg. Speed</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════ DETECTOR SECTION ══════════════════════════ -->
+    <section class="section" id="detector">
+      <div class="section-inner">
+
+        <!-- Input Panel -->
+        <div class="card detector-card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="card-title">News Analyzer</h2>
+              <p class="card-subtitle">Paste your article or social media post</p>
+            </div>
+          </div>
+
+          <div class="input-area">
+            <textarea
+              id="newsInput"
+              class="news-textarea"
+              placeholder="Paste a news article, social media post, or any text to analyze...&#10;&#10;Tip: Try pasting a full article for more accurate results."
+              maxlength="10000"
+              aria-label="News article text input"
+            ></textarea>
+            <div class="char-counter">
+              <span id="charCount">0</span> / 10,000
+            </div>
+          </div>
+
+          <div class="example-buttons">
+            <span class="examples-label">Try an example:</span>
+            <button class="example-btn example-real" id="btnExampleReal" title="Load a real news example">
+              📰 Real News
+            </button>
+            <button class="example-btn example-fake" id="btnExampleFake" title="Load a fake news example">
+              🚨 Fake News
+            </button>
+            <button class="example-btn example-clear" id="btnClear" title="Clear the text area">
+              🗑️ Clear
+            </button>
+          </div>
+
+          <button class="analyze-btn" id="analyzeBtn" aria-label="Analyze news text">
+            <span class="btn-text">Analyze Article</span>
+            <span class="btn-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </span>
+            <div class="btn-loader" id="btnLoader" aria-hidden="true"></div>
+          </button>
+        </div>
+
+        <!-- Result Panel -->
+        <div class="card result-card" id="resultCard" aria-live="polite">
+          <div class="result-placeholder" id="resultPlaceholder">
+            <div class="placeholder-icon">🔍</div>
+            <p>Your analysis results will appear here</p>
+            <p class="placeholder-hint">Enter text above and click "Analyze Article"</p>
+          </div>
+
+          <div class="result-content" id="resultContent" style="display:none;">
+            <!-- Verdict Banner -->
+            <div class="verdict-banner" id="verdictBanner">
+              <div class="verdict-icon" id="verdictIcon"></div>
+              <div class="verdict-info">
+                <div class="verdict-label" id="verdictLabel">REAL</div>
+                <div class="verdict-sublabel" id="verdictSublabel">High Confidence</div>
+              </div>
+              <div class="verdict-confidence">
+                <div class="confidence-ring-wrap">
+                  <canvas id="confidenceRing" width="100" height="100"></canvas>
+                  <div class="confidence-center">
+                    <span id="confidenceValue">—</span>
+                    <span class="confidence-pct">%</span>
+                  </div>
+                </div>
+                <div class="confidence-label">Confidence</div>
+              </div>
+            </div>
+
+            <!-- Probability Bar -->
+            <div class="prob-section">
+              <div class="prob-row">
+                <span class="prob-label fake-label">🚨 Fake</span>
+                <div class="prob-bar-wrap">
+                  <div class="prob-bar fake-bar" id="fakeBar"></div>
+                </div>
+                <span class="prob-value" id="fakeProb">—</span>
+              </div>
+              <div class="prob-row">
+                <span class="prob-label real-label">✅ Real</span>
+                <div class="prob-bar-wrap">
+                  <div class="prob-bar real-bar" id="realBar"></div>
+                </div>
+                <span class="prob-value" id="realProb">—</span>
+              </div>
+            </div>
+
+            <!-- NLP Signals -->
+            <div class="signals-section">
+              <h3 class="signals-title">NLP Signals</h3>
+              <div class="signals-grid">
+                <div class="signal-item">
+                  <div class="signal-bar-wrap">
+                    <div class="signal-bar sensational-bar" id="sensationalBar"></div>
+                  </div>
+                  <div class="signal-info">
+                    <span class="signal-name">Sensational Language</span>
+                    <span class="signal-value" id="sensationalVal">—</span>
+                  </div>
+                </div>
+                <div class="signal-item">
+                  <div class="signal-bar-wrap">
+                    <div class="signal-bar credibility-bar" id="credibilityBar"></div>
+                  </div>
+                  <div class="signal-info">
+                    <span class="signal-name">Credibility Markers</span>
+                    <span class="signal-value" id="credibilityVal">—</span>
+                  </div>
+                </div>
+                <div class="signal-item">
+                  <div class="signal-bar-wrap">
+                    <div class="signal-bar readability-bar" id="readabilityBar"></div>
+                  </div>
+                  <div class="signal-info">
+                    <span class="signal-name">Readability Score</span>
+                    <span class="signal-value" id="readabilityVal">—</span>
+                  </div>
+                </div>
+                <div class="signal-item">
+                  <div class="signal-bar-wrap">
+                    <div class="signal-bar diversity-bar" id="diversityBar"></div>
+                  </div>
+                  <div class="signal-info">
+                    <span class="signal-name">Lexical Diversity</span>
+                    <span class="signal-value" id="diversityVal">—</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Keywords Detected -->
+            <div class="keywords-section" id="keywordsSection">
+              <div class="keyword-group" id="sensationalKeywords"></div>
+              <div class="keyword-group" id="credibilityKeywords"></div>
+            </div>
+
+            <!-- Text Stats -->
+            <div class="text-stats">
+              <div class="text-stat">
+                <span class="ts-value" id="tsWords">—</span>
+                <span class="ts-label">Words</span>
+              </div>
+              <div class="text-stat">
+                <span class="ts-value" id="tsSentences">—</span>
+                <span class="ts-label">Sentences</span>
+              </div>
+              <div class="text-stat">
+                <span class="ts-value" id="tsExclaim">—</span>
+                <span class="ts-label">Exclamations</span>
+              </div>
+              <div class="text-stat">
+                <span class="ts-value" id="tsCaps">—</span>
+                <span class="ts-label">CAPS Words</span>
+              </div>
+              <div class="text-stat">
+                <span class="ts-value" id="tsTime">—</span>
+                <span class="ts-label">Analysis Time</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════ ANALYTICS SECTION ══════════════════════════ -->
+    <section class="section" id="analytics">
+      <div class="section-header">
+        <h2 class="section-title">Model <span class="title-accent">Analytics</span></h2>
+        <p class="section-desc">Performance metrics of the trained AI model</p>
+      </div>
+
+      <div class="analytics-grid">
+        <!-- Metrics Cards -->
+        <div class="metrics-row">
+          <div class="metric-card">
+            <div class="metric-icon" style="--icon-color: #6366f1;">📊</div>
+            <div class="metric-value" id="mAccuracy">—</div>
+            <div class="metric-name">Accuracy</div>
+            <div class="metric-bar-wrap"><div class="metric-bar" id="mAccuracyBar" style="--bar-color: #6366f1;"></div></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon" style="--icon-color: #22d3ee;">🎯</div>
+            <div class="metric-value" id="mPrecision">—</div>
+            <div class="metric-name">Precision</div>
+            <div class="metric-bar-wrap"><div class="metric-bar" id="mPrecisionBar" style="--bar-color: #22d3ee;"></div></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon" style="--icon-color: #f59e0b;">🔄</div>
+            <div class="metric-value" id="mRecall">—</div>
+            <div class="metric-name">Recall</div>
+            <div class="metric-bar-wrap"><div class="metric-bar" id="mRecallBar" style="--bar-color: #f59e0b;"></div></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon" style="--icon-color: #10b981;">⚡</div>
+            <div class="metric-value" id="mF1">—</div>
+            <div class="metric-name">F1 Score</div>
+            <div class="metric-bar-wrap"><div class="metric-bar" id="mF1Bar" style="--bar-color: #10b981;"></div></div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="charts-row">
+          <!-- Confusion Matrix -->
+          <div class="card chart-card">
+            <div class="card-header">
+              <h3 class="card-title">Confusion Matrix</h3>
+            </div>
+            <div class="confusion-matrix" id="confusionMatrix">
+              <div class="cm-loading">Loading model metrics...</div>
+            </div>
+          </div>
+
+          <!-- Radar Chart -->
+          <div class="card chart-card">
+            <div class="card-header">
+              <h3 class="card-title">Performance Radar</h3>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="radarChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Session Stats -->
+          <div class="card chart-card">
+            <div class="card-header">
+              <h3 class="card-title">Session Results</h3>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="sessionChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════ HISTORY SECTION ══════════════════════════ -->
+    <section class="section" id="history">
+      <div class="section-header">
+        <h2 class="section-title">Analysis <span class="title-accent">History</span></h2>
+        <p class="section-desc">Recent articles you've analyzed this session</p>
+      </div>
+      <div class="history-toolbar">
+        <span id="historyCount" class="history-count">0 items</span>
+        <button class="clear-history-btn" id="clearHistory">🗑️ Clear History</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="history-empty">
+          <div class="empty-icon">📋</div>
+          <p>No analysis history yet.</p>
+          <p class="empty-hint">Start by analyzing an article above!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════ ABOUT SECTION ══════════════════════════ -->
+    <section class="section" id="about">
+      <div class="section-header">
+        <h2 class="section-title">How It <span class="title-accent">Works</span></h2>
+        <p class="section-desc">The NLP + ML pipeline powering VerifyAI</p>
+      </div>
+
+      <div class="pipeline-steps">
+        <div class="pipeline-step">
+          <div class="step-number">01</div>
+          <div class="step-icon">✍️</div>
+          <h3 class="step-title">Text Input</h3>
+          <p class="step-desc">User provides a news article or social media post for analysis.</p>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-number">02</div>
+          <div class="step-icon">🧹</div>
+          <h3 class="step-title">Preprocessing</h3>
+          <p class="step-desc">Lowercasing, URL removal, stop-word filtering, and stemming via NLTK.</p>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-number">03</div>
+          <div class="step-icon">📐</div>
+          <h3 class="step-title">TF-IDF Features</h3>
+          <p class="step-desc">10,000-feature TF-IDF vectorization with unigram + bigram n-grams.</p>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-number">04</div>
+          <div class="step-icon">🧠</div>
+          <h3 class="step-title">Classification</h3>
+          <p class="step-desc">Logistic Regression produces class probabilities for Real and Fake.</p>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-number">05</div>
+          <div class="step-icon">📊</div>
+          <h3 class="step-title">NLP Analysis</h3>
+          <p class="step-desc">Parallel analysis of sensationalism, credibility markers, and readability.</p>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-number">06</div>
+          <div class="step-icon">✅</div>
+          <h3 class="step-title">Verdict</h3>
+          <p class="step-desc">Final verdict with confidence score and detailed NLP breakdown.</p>
+        </div>
+      </div>
+
+      <div class="tech-tags">
+        <span class="tech-tag">Python</span>
+        <span class="tech-tag">Flask</span>
+        <span class="tech-tag">scikit-learn</span>
+        <span class="tech-tag">NLTK</span>
+        <span class="tech-tag">TF-IDF</span>
+        <span class="tech-tag">Logistic Regression</span>
+        <span class="tech-tag">Chart.js</span>
+        <span class="tech-tag">Vanilla JS</span>
+        <span class="tech-tag">CSS3</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Footer ── -->
+  <footer class="footer">
+    <p>VerifyAI — Fake News Detection System &nbsp;·&nbsp; Built with 🤖 AI + NLP + ML</p>
+    <p class="footer-sub">Final Year Project · CSE + Data Analytics</p>
+  </footer>
+
+  <!-- ── Toast Notification ── -->
+  <div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+
+  <!-- App Script -->
+  <script src="app.js"></script>
+</body>
+</html>

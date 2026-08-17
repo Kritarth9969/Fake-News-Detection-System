@@ -1,0 +1,20 @@
+{
+  "accuracy": 1.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1_score": 1.0,
+  "cv_mean": 1.0,
+  "cv_std": 0.0,
+  "confusion_matrix": [
+    [
+      300,
+      0
+    ],
+    [
+      0,
+      300
+    ]
+  ],
+  "train_size": 2400,
+  "test_size": 600
+}
